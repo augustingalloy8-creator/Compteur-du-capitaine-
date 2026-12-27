@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Le compteur du Capitaine</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="version" content="84e8bad728a8">
+<meta name="description" content="Compteur de points et aventure de pirates en 3D.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Capitaine">
+<link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png"><link rel="manifest" href="manifest.webmanifest">
+<style>#installe{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:99;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:#2a170d;color:#fff6df;box-shadow:0 6px 24px #0008;max-width:460px;margin:auto}#installe p{margin:0;flex:1}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light;--paper:#f4e0b0;--in:#fff6dc;--ink:#3a2213;--soft:#6b4a2c;--wood:#7d4829;--red:#d84a2c;--gold:#ffd050}
+/* l'image va jusqu'aux bords ; --m* : ce que l'appli ou l'encoche recouvre, --t --r --b --l : pareil dans le sens du jeu */
+:root{--mt:env(safe-area-inset-top,0px);--mr:env(safe-area-inset-right,0px);--mb:env(safe-area-inset-bottom,0px);--ml:env(safe-area-inset-left,0px)}#monde{--t:var(--mt);--r:var(--mr);--b:var(--mb);--l:var(--ml)}.couche #monde{--t:var(--mr);--r:var(--mb);--b:var(--ml);--l:var(--mt)}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+html{background:#000}body{margin:0;background:#000;color:var(--ink);font:500 17px/1.4 "Fira Sans",system-ui,sans-serif;overflow:hidden}
+/* --d* : marge que l'appli garde autour de la page ; la scène déborde dessus */
+:root{--dt:0px;--dr:0px;--db:0px;--dl:0px}#stage{position:fixed;inset:calc(-1*var(--dt)) calc(-1*var(--dr)) calc(-1*var(--db)) calc(-1*var(--dl));background:linear-gradient(#2f9fe0,#c9f1f4 45%,#23a5b5 45%)}#stage canvas{position:absolute;inset:0;display:block;touch-action:none;cursor:grab}
+#sheet{position:fixed;left:50%;bottom:max(12px,var(--mb));transform:translateX(-50%);width:min(600px,calc(100% - 20px));max-height:min(84%,760px,calc(100% - var(--mt) - var(--mb) - 24px));display:flex;flex-direction:column;background:radial-gradient(120% 90% at 50% 40%,#f8e8be,var(--paper) 60%,#dcbb7c);border:3px solid #8d5f2e;border-radius:14px 22px 12px 20px/20px 13px 22px 12px;box-shadow:0 14px 34px #0007,inset 0 0 26px #9a672f66}
+#sheet[hidden]{display:none}
+@media(min-width:1000px){#sheet{left:auto;right:28px;bottom:28px;transform:none;width:500px}}
+h2,h3{font-family:"Grenze Gotisch",Georgia,serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}h2{font-size:31px}h3{font-size:24px}p{margin:0}
+.soft{color:var(--soft)}.small{font-size:15px}
+button{font:inherit;font-weight:700;color:#fff6df;background:linear-gradient(#95592f,#6f3e22);border:0;border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 2px #ffffff38,inset 0 -3px #0003}
+button:hover:not(:disabled){filter:brightness(1.12)}button:disabled{opacity:.4;cursor:default}
+button.go{font-size:19px;font-weight:800;min-height:50px;flex:1}
+button.sq{width:44px;padding:0;flex:none;display:grid;place-items:center}button.bad{background:#5a2413}
+button[aria-current],button[aria-pressed=true]{background:#3f2312;box-shadow:inset 0 2px 5px #000a}
+:focus-visible{outline:3px solid #0b6f8a;outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;display:block}
+textarea{font:14px/1.35 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--in);border:2px solid #b98d50;border-radius:8px;padding:8px 10px;width:100%;resize:none;word-break:break-all;-webkit-user-select:text;user-select:text}input[type=text],select{font:inherit;color:var(--ink);background:var(--in);border:2px solid #b98d50;border-radius:8px;min-height:44px;padding:6px 12px;width:100%}input::placeholder{color:#80633f}
+#top{display:flex;align-items:center;gap:8px;padding:14px 16px 6px 18px}#top h2{flex:1}
+#body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:6px 18px 16px;display:flex;flex-direction:column;gap:14px;scrollbar-color:#a9783f transparent}#body>*{flex:none}
+#foot{display:flex;gap:8px;padding:10px 16px 14px}#foot:empty{display:none}
+.row{display:flex;align-items:center;gap:10px}.grow{flex:1}.wrap{flex-wrap:wrap}.list{display:grid;gap:8px}
+.card{background:#fff4d2a8;border:1px solid #c79d5f;border-radius:10px;padding:10px 12px}
+.rounds{display:flex;gap:4px;flex-wrap:wrap}.rounds button{flex:1 0 27px;padding:0}.rounds button.no{opacity:.62}
+.plus{color:#1f6d2b;font-weight:700}.minus{color:#a8280f;font-weight:700}
+.scroll{overflow-x:auto;margin:0 -18px;padding:0 18px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:0;text-align:center;border-bottom:1px solid #c79d5f}th{font-size:15px;padding:6px 5px;max-width:84px;overflow:hidden;text-overflow:ellipsis}td button{background:none;box-shadow:none;color:inherit;width:100%;border-radius:0;padding:4px 6px;line-height:1.15}td small{display:block;color:var(--soft);font-weight:500;font-size:13px}tfoot td{font-weight:800;font-size:19px;padding:9px 4px}
+th:first-child,td:first-child{position:sticky;left:0;background:#f4e0b0;width:36px;color:var(--soft)}
+.pc{display:flex;gap:8px;align-items:center}.pc input[type=color]{width:44px;height:44px;padding:4px;border:2px solid #b98d50;border-radius:8px;background:var(--in);flex:none;cursor:pointer}
+label.f{display:grid;gap:4px;font-weight:700}label.ck{display:flex;gap:12px;align-items:flex-start;cursor:pointer;padding:4px 0}label.ck input{width:24px;height:24px;accent-color:var(--red);flex:none;margin:0}
+ul{margin:0;padding-left:20px}li{margin:5px 0}
+/* balade : interface discrète par-dessus le monde */
+#monde{position:fixed;inset:0;pointer-events:none;z-index:2;color:#fff6df;font-weight:700;user-select:none;-webkit-user-select:none}#monde[hidden]{display:none}#monde button{pointer-events:auto}
+#carte{position:absolute;top:max(14px,calc(var(--t) + 8px));left:max(14px,calc(var(--l) + 8px));width:104px;height:104px;border-radius:50%;border:3px solid #6f3e22;box-shadow:0 3px 12px #0006;padding:0;pointer-events:auto;cursor:pointer;opacity:.92;transition:width .25s,height .25s,border-radius .25s}#carte:hover{opacity:1}
+#plan{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;gap:20px;padding:calc(12px + var(--t)) calc(12px + var(--r)) calc(12px + var(--b)) calc(12px + var(--l));background:#0a1c24d9;pointer-events:auto;font-weight:500}#plan[hidden]{display:none}#plan canvas{--s:min(calc(100vh - 28px - var(--t) - var(--b)),calc(100vw - 250px - var(--l) - var(--r)));width:var(--s);height:var(--s);flex:none;border-radius:12px;border:3px solid #8a5230;box-shadow:0 12px 40px #000a;cursor:crosshair;touch-action:none;background:#0a344e}#plan .cote{width:196px;display:flex;flex-direction:column;gap:12px}#pNom{font:700 25px/1.05 "Grenze Gotisch",Georgia,serif;color:#ffd98a;min-height:53px}#pAide{font-size:15px}.couche #plan canvas{--s:min(calc(100vw - 28px - var(--t) - var(--b)),calc(100vh - 250px - var(--l) - var(--r)))}
+@media(max-aspect-ratio:1/1){body:not(.couche) #plan{flex-direction:column}body:not(.couche) #plan canvas{--s:min(calc(100vw - 28px),calc(100vh - 230px - var(--t) - var(--b)))}body:not(.couche) #plan .cote{width:min(420px,100%)}}
+#bCoup .mou,.eau #bCoup .sec{display:none}.eau #bCoup .mou{display:block}
+#eclair{position:fixed;inset:0;background:#cdeef7;opacity:0;pointer-events:none;transition:opacity .4s;z-index:4}#eclair.on{opacity:.85;transition:none}
+#monde .bts{position:absolute;top:max(14px,calc(var(--t) + 8px));right:max(14px,calc(var(--r) + 8px));display:flex;gap:8px}#monde .bts button{width:46px;height:46px;padding:0;border-radius:50%;background:#24140a8c;box-shadow:none;display:grid;place-items:center;backdrop-filter:blur(4px)}#monde .bts button[aria-pressed=true]{background:#8a5230}#monde .bts button[hidden]{display:none}#bJour .l{display:none}#bJour.nuit .s{display:none}#bJour.nuit .l{display:block}
+#lieu{position:absolute;top:17%;left:0;right:0;text-align:center;font:700 clamp(32px,6vw,56px)/1 "Grenze Gotisch",Georgia,serif;text-shadow:0 3px 0 #2b180c,0 0 18px #000a;opacity:0;transition:opacity .7s}#lieu.on{opacity:1}
+#agir{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);background:#24140ab8;box-shadow:none;border-radius:24px;padding:8px 20px;font-size:17px;white-space:nowrap}#agir[hidden]{display:none}#agir kbd{background:#f4e0b0;color:#3a2213;border-radius:6px;padding:1px 9px;margin-right:9px;font:inherit}
+#agir kbd.ps{display:inline-grid;place-items:center;width:28px;height:28px;padding:0;border-radius:50%;vertical-align:-8px}#agir kbd.ps svg{width:12px;height:12px;fill:none;stroke:#7a3f78;stroke-width:1.800}
+#aide{position:absolute;inset:var(--t) var(--r) var(--b) var(--l);margin:auto;width:min(720px,calc(100% - 24px - var(--l) - var(--r)));height:fit-content;max-height:calc(100% - 24px - var(--t) - var(--b));overflow:auto;pointer-events:auto;z-index:3;background:#24140afa;border:2px solid #8a5230;border-radius:14px;padding:16px 20px;font-weight:500;font-size:15px;box-shadow:0 14px 40px #0009}#aide[hidden]{display:none}#aide .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:4px 28px;margin:8px 0 12px}#aide h3{color:#ffd98a;margin-bottom:4px}#aide dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0}#aide dt{font-weight:700;color:#ffe9bd}#aide dd{margin:0}#aEtat{color:#ffd98a;font-weight:700;margin-bottom:10px}
+#touches{position:absolute;left:14px;bottom:14px;font-size:14px;background:#24140a8c;border-radius:8px;padding:7px 11px;font-weight:500;transition:opacity 1s}#touches.off{opacity:0}
+.joy{position:absolute;bottom:max(24px,calc(var(--b) + 8px));width:112px;height:112px;margin:0;border-radius:50%;border:2px solid #ffffff40;background:#ffffff0f;display:grid;place-items:center}.joy i{width:46px;height:46px;border-radius:50%;background:#ffffff38}.joy.on{border-color:#ffffff80}.joy.on i{background:#ffffff80}#joyG{left:max(34px,calc(var(--l) + 8px))}
+#pouces{position:absolute;right:max(26px,calc(var(--r) + 8px));bottom:max(26px,calc(var(--b) + 8px));display:flex;align-items:flex-end;gap:14px}#pouces button{width:64px;height:64px;padding:0;border-radius:50%;background:#ffffff24;border:1.5px solid #ffffff50;box-shadow:none;display:grid;place-items:center}#pouces button:active{background:#ffffff66}
+@media(pointer:fine){.joy,#pouces,#aide .doigt{display:none}}@media(pointer:coarse){#aide .clavier{display:none}#touches{left:50%;transform:translateX(-50%);bottom:max(12px,calc(var(--b) + 8px));width:max-content;max-width:calc(100% - 340px - var(--l) - var(--r));text-align:center;font-size:13px}#agir{bottom:20%}}
+#voile{position:fixed;inset:0;background:#05070f;opacity:0;pointer-events:none;transition:opacity 1s;z-index:4}#voile.on{opacity:1}
+/* téléphone tenu droit : tout se joue couché */
+.couche #aide{font-size:13px;padding:10px 18px}.couche #aide h2,.couche #aide .cols{margin:0 0 6px}
+@media(max-height:470px){#aide{font-size:13px;padding:10px 18px}#aide h2,#aide .cols{margin:0 0 6px}}
+.couche #stage,.couche #monde{inset:auto;left:0;top:0;width:100vh;height:100vw;width:100dvh;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}
+.couche #stage{left:calc(-1*var(--dl));top:calc(-1*var(--dt));width:calc(100vh + var(--dt) + var(--db));width:calc(100dvh + var(--dt) + var(--db));height:calc(100vw + var(--dl) + var(--dr))}
+/* voiles et fonds : ils couvrent aussi le débord */
+#eclair{box-shadow:0 0 0 140px #cdeef7}#voile{box-shadow:0 0 0 140px #05070f}#fNoir{box-shadow:0 0 0 140px #050406}#fFlash{box-shadow:0 0 0 140px #dfeaff}#plan{box-shadow:0 0 0 140px #0a1c24d9}#modes{box-shadow:0 0 0 140px #0a141ce6}body.film #film>i{left:-140px;right:-140px}body.film:not(.causerie) #film>i::before{content:"";position:absolute;left:0;right:0;height:140px;background:#050406}#film>i.haut::before{bottom:100%}#film>i.bas::before{top:100%}
+#charge{--p:0;position:fixed;left:50%;bottom:calc(7px + var(--mb));width:min(240px,50vw);height:4px;margin-left:calc(min(240px,50vw)/-2);border-radius:3px;background:#0004;z-index:1;pointer-events:none;transition:opacity .6s}#charge::before{content:"";position:absolute;inset:0;border-radius:3px;background:#ffd98a;transform-origin:0 0;transform:scaleX(var(--p));transition:transform .2s}#charge.fini{opacity:0}
+/* Même commandes que la 3D, pour le clavier et les lecteurs d'écran ; visibles si la 3D ne démarre pas */
+#acts{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:3}body:not(.flat) #acts>:not(:focus-visible){position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.flat #acts{inset:calc(12px + var(--mt)) 12px calc(12px + var(--mb));transform:none;overflow:auto;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:8px}.flat #acts p{width:100%;text-align:center;background:var(--paper);border-radius:8px;padding:8px}
+/* ---------- mode histoire ---------- */
+#film{position:absolute;inset:0;pointer-events:none;z-index:4}#film>i{position:absolute;left:0;right:0;height:0;background:#050406}#film>i.haut{top:0}#film>i.bas{bottom:0}#fNoir,#fFlash{position:absolute;inset:0;opacity:0;background:#050406}#fFlash{background:#dfeaff}
+#fTitre{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:0 6%;opacity:0;transition:opacity .9s;text-shadow:0 2px 0 #2b180c,0 0 22px #000}#fTitre.on{opacity:1}#fTitre small{font-size:clamp(15px,2.2vw,20px);color:#ffd98a}#fTitre b{font:700 clamp(38px,7.4vw,80px)/1 "Grenze Gotisch",Georgia,serif}#fTitre span{font-size:clamp(15px,2vw,19px);font-weight:500}
+#fPasse{position:absolute;right:max(16px,calc(var(--r) + 8px));top:max(12px,calc(var(--t) + 8px));min-height:40px;padding:6px 14px;font-size:15px;background:#24140ab0;box-shadow:none;border-radius:20px;display:none}body.film #fPasse{display:block}#fPasse[hidden]{display:none!important}#monde kbd{font:700 13px/1 "Fira Sans",sans-serif;background:#f4e0b0;color:#3a2213;border-radius:5px;padding:2px 7px;margin-left:6px}#monde kbd.m,body.pad #monde kbd.t{display:none}body.pad #monde kbd.m{display:inline}
+#dit{position:absolute;left:50%;bottom:max(4.5%,14px,var(--b));transform:translateX(-50%);width:min(760px,calc(100% - 2*max(16px,calc(max(var(--l),var(--r)) + 6px))));z-index:5;text-align:center;pointer-events:auto;cursor:pointer;padding:10px 22px 12px;border-radius:14px;background:linear-gradient(#0a0608b8,#0a0608d6)}#dit[hidden]{display:none}#dQui{display:block;font:700 23px/1.1 "Grenze Gotisch",Georgia,serif;color:#ffd050;margin-bottom:3px}#dQui[hidden]{display:none}#dQuoi{font-weight:500;font-size:clamp(17px,2.1vw,21px);line-height:1.34;color:#fff8e8;text-wrap:balance}#dQuoi .v{opacity:0}#dSuite{display:none;font-size:14px;color:#e6cf9c;margin-top:5px}#dSuite kbd{margin:0 5px 0 0!important}#dit.manuel.plein #dSuite{display:block}
+@media(pointer:coarse){#fPasse kbd,#dSuite kbd{display:none!important}#dSuite::after{content:" (touche l’écran)"}}
+body.film #carte,body.film .bts,body.film .joy,body.film #pouces,body.film #touches,body.film #agir,body.film #quete,body.film #vies{visibility:hidden}body.causerie #lieu{visibility:hidden}body.choix #carte,body.choix .bts,body.choix .joy,body.choix #pouces,body.choix #touches,body.choix #agir,body.choix #quete{visibility:hidden}
+#quete{position:absolute;left:max(14px,calc(var(--l) + 8px));top:calc(max(14px,calc(var(--t) + 8px)) + 116px);width:min(290px,36%);background:#24140aa8;border-radius:12px;padding:9px 13px 10px;font-weight:500;font-size:16px;line-height:1.3}#quete[hidden]{display:none}#qCh{font-size:13px;color:#ffd98a;font-weight:700}#qBut{margin:1px 0 6px}#quete .l2{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#ffe9bd}#qAstuce{font-size:13.5px;color:#ffe9bd;margin:6px 0 0;line-height:1.25}#qAstuce[hidden]{display:none}#qFl{width:20px;height:20px;fill:#ffd050;flex:none}#qDist{flex:1}#qPerles{display:flex;gap:4px}#qPerles i{width:10px;height:10px;border-radius:50%;background:#ffffff2e}
+@media(max-height:470px){#quete{left:calc(max(14px,calc(var(--l) + 8px)) + 116px);top:max(12px,calc(var(--t) + 8px));font-size:14px;padding:7px 11px;width:min(300px,34%,calc(100vw - var(--l) - var(--r) - 462px))}#dQui{font-size:19px}#dit{padding:7px 18px 9px}}
+.couche #vies{top:116px}.couche #quete{left:calc(max(14px,calc(var(--l) + 8px)) + 116px);top:max(14px,calc(var(--t) + 8px));font-size:14px;width:min(290px,calc(100vh - var(--l) - var(--r) - 462px))}.couche #monde .bts{gap:5px}.couche #monde .bts button{width:40px;height:40px;min-height:40px}
+@media(max-height:470px) and (pointer:coarse){#monde .bts{gap:5px}#monde .bts button{width:40px;height:40px;min-height:40px}}
+#vies{position:absolute;left:50%;top:max(14px,calc(var(--t) + 8px));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px}#vies[hidden]{display:none}#vies svg{width:30px;height:30px;fill:#e2402c;stroke:#3a0f08;stroke-width:2;display:block}#vies i.vide svg{fill:#00000055}#vies>div:first-child{display:flex;gap:4px}.chef{display:flex;align-items:center;gap:10px}.chef b{font:700 22px/1 "Grenze Gotisch",Georgia,serif;text-shadow:0 2px 0 #2b180c,0 0 10px #000}.chef span{width:min(260px,30vw);height:11px;border-radius:6px;background:#0009;border:1.5px solid #e6cf9c;overflow:hidden}.chef em{display:block;height:100%;background:#c8402e;transition:width .25s}
+body.mal #monde::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 120px 30px #c81c0ccc;pointer-events:none}
+#modes{position:absolute;inset:0;z-index:6;display:grid;place-items:center;overflow:auto;padding:calc(14px + var(--t)) calc(14px + var(--r)) calc(14px + var(--b)) calc(14px + var(--l));pointer-events:auto;background:radial-gradient(#0a141c99,#0a141ce6)}#modes[hidden]{display:none}#modes .boite{width:min(760px,100%);display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}#modes h2{font-size:clamp(38px,7vw,66px);color:#ffd98a;text-shadow:0 3px 0 #2b180c,0 0 24px #000}#modes .cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;width:100%}#modes .gr{padding:16px 16px 18px;border-radius:14px;display:flex;flex-direction:column;gap:4px;align-items:center}#modes .gr b{font:700 31px/1.05 "Grenze Gotisch",Georgia,serif}#modes .gr span{font-weight:500;font-size:16px;color:#ffe9c4}#modes .gr:first-child{background:linear-gradient(#b3402a,#7c2415)}#modes .chs{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}#modes .chs button{font-size:15px;min-height:40px;padding:6px 12px;background:#24140ad0;box-shadow:none;border:1px solid #8a5230}#modes .chs small{color:#ffd98a;margin-right:7px;font-size:14px}#modes .bilan{font-weight:500;font-size:15px;color:#f3e2bd}#modes .lien{background:none;box-shadow:none;text-decoration:underline;font-weight:500;font-size:15px}
+@media(max-height:470px){#modes .boite{gap:9px}#modes h2{font-size:34px}#modes .gr{padding:9px 14px 11px}#modes .gr b{font-size:25px}#modes .chs button{min-height:34px;font-size:14px;padding:4px 10px}#vies{top:108px}#vies svg{width:24px;height:24px}}
+body:has(#plan:not([hidden])) #fTitre,body:has(#modes:not([hidden])) #fTitre{visibility:hidden}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<main id="stage" aria-label="Île de pirates en 3D, avec un bateau par joueur"></main>
+<nav id="acts" aria-label="Commandes du jeu"></nav>
+<section id="sheet" hidden><div id="top"></div><div id="body"></div><div id="foot"></div></section>
+<div id="charge" role="presentation"></div>
+<div id="monde" hidden>
+<canvas id="carte" width="260" height="260" data-m="carte" role="button" aria-label="Ouvrir la grande carte" title="Grande carte (M)"></canvas>
+<div class="bts"><button data-m="modes" aria-label="Changer de mode : histoire ou jeu libre" title="Mode histoire ou jeu libre"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.500c3-1.400 5.500-1.200 8 .7 2.500-1.900 5-2.100 8-.7V18c-3-1.200-5.500-1-8 .8-2.500-1.800-5-2-8-.8zM12 6.500v12"/></svg></button><button data-m="depart" aria-label="Revenir à la case départ" title="Case départ (R)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M6 10v9.500h12V10M10 19.500V14h4v5.500"/></svg></button><button data-m="aide" aria-label="Commandes" title="Commandes (H)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10a5 5 0 0 1 5 5v2.500a3 3 0 0 1-5.400 1.800L15 14H9l-1.600 2.300A3 3 0 0 1 2 14.500V12a5 5 0 0 1 5-5zM7.500 9.500v3M6 11h3M16 10v.01M18 12v.01"/></svg></button><button id="bVue" data-m="vue" aria-pressed="false" aria-label="Première ou troisième personne" title="Première ou troisième personne (V)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6"/></svg></button><button id="bJour" data-m="jour" aria-label="Passer du jour à la nuit" title="Jour ou nuit"><svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/></svg><svg class="i l" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.500 10.500"/></svg></button>
+<button data-m="son" aria-pressed="false" aria-label="Son" title="Son"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></svg></button><button id="bPlein" data-m="plein" aria-pressed="false" aria-label="Plein écran" title="Plein écran" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button data-m="quit" aria-label="Revenir au compteur" title="Revenir au compteur"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div id="lieu" aria-live="polite"></div>
+<div id="joyG" class="joy" aria-hidden="true"><i></i></div>
+<div id="pouces"><button id="bCoup" aria-label="Frapper, ou descendre dans l’eau"><svg class="i sec" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 17 7M15 4l5 5M4 16l4 4"/></svg><svg class="i mou" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 5 6 6 6-6M6 13l6 6 6-6"/></svg></button><button id="bSaut" aria-label="Sauter"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6M6 19l6-6 6 6"/></svg></button></div>
+<button id="agir" hidden></button>
+<p id="touches">Flèches : avancer et tourner. Maj : courir. Espace : sauter. E : agir, plonger. M : carte. R : case départ. H : toutes les commandes.</p>
+<section id="plan" hidden aria-label="Grande carte"><canvas id="plan2" role="img" aria-label="Carte de l’archipel et des fonds marins"></canvas><div class="cote"><p id="pNom" aria-live="polite"></p><p id="pAide"></p><button data-m="depart">Case départ</button><button data-m="carte">Fermer la carte</button></div></section>
+<section id="aide" hidden aria-label="Commandes"><h2>Commandes</h2><div class="cols"><div class="doigt"><h3>Écran tactile</h3><dl><dt>Joystick</dt><dd>Se déplacer, courir à fond</dd><dt>Glisser le doigt</dt><dd>Regarder, n’importe où</dd><dt>Flèches</dt><dd>Sauter, monter dans l’eau</dd><dt>Sabre</dt><dd>Frapper, descendre dans l’eau</dd><dt>Petite carte</dt><dd>Téléportation</dd></dl></div><div><h3>Manette PlayStation</h3><dl><dt>Joystick gauche</dt><dd>Se déplacer</dd><dt>Joystick droit</dt><dd>Regarder</dd><dt>✕</dt><dd>Sauter, lâcher</dd><dt>□</dt><dd>Agir, grimper, barre</dd><dt>○</dt><dd>Frapper</dd><dt>△</dt><dd>Changer de vue</dd><dt>R2</dt><dd>Courir</dd><dt>L1 ou pavé tactile</dt><dd>Carte, téléportation</dd><dt>Create</dt><dd>Case départ</dd><dt>Dans l’eau</dt><dd>○ descendre, ✕ monter</dd><dt>Clic droit R3</dt><dd>Recentrer la vue</dd><dt>Options</dt><dd>Cette aide</dd></dl></div><div class="clavier"><h3>Clavier</h3><dl><dt>Flèches</dt><dd>Avancer, tourner</dd><dt>Q et D</dt><dd>Pas de côté</dd><dt>Z et S</dt><dd>Avancer, reculer</dd><dt>Deux doigts</dt><dd>Regarder</dd><dt>Maj</dt><dd>Courir</dd><dt>Espace</dt><dd>Sauter</dd><dt>E</dt><dd>Agir</dd><dt>F</dt><dd>Frapper</dd><dt>V</dt><dd>Changer de vue</dd><dt>M</dt><dd>Carte, téléportation</dd><dt>R</dt><dd>Case départ</dd><dt>Dans l’eau</dt><dd>C descendre, Espace monter</dd></dl></div></div><p id="aEtat"></p><div class="row wrap"><button id="aVue" data-m="vue"></button><button id="aInv" data-m="inv" aria-pressed="false">Inverser haut et bas</button><button data-m="aide">Fermer</button></div></section>
+</div><div id="voile"></div><div id="eclair"></div>
+<script src="three.min.js?h=8be36463b9"></script>
+<script src="moteur.js?h=eee531e438"></script>
+<script src="terre.js?h=b81215aab4"></script>
+<script src="lieux.js?h=a12c90dc47"></script>
+<script src="arbres.js?h=38ee24d7b5"></script>
+<script src="cabanes.js?h=fb0503ca6c"></script>
+<script src="mer_modeles.js?h=0b933bdc1f"></script>
+<script src="nature.js?h=07c50c726f"></script>
+<script src="mer.js?h=8cdcc4592d"></script>
+<script src="meubles.js?h=40dacdb088"></script>
+<script src="maisons.js?h=aa19da8dfd"></script>
+<script src="rue.js?h=d770a17fda"></script>
+<script src="port.js?h=fc701378ef"></script>
+<script src="chateau.js?h=46f056e831"></script>
+<script src="chateau_plan.js?h=1893b17c2e"></script>
+<script src="navire.js?h=01f946ec2e"></script>
+<script src="reine_modeles.js?h=8f8c5bfa0f"></script>
+<script src="chateau_modeles.js?h=5ceb55188e"></script>
+<script src="reine.js?h=4dd00a42a0"></script>
+<script src="histoire_modeles.js?h=c3f8b1bfba"></script>
+<script src="corps_modeles.js?h=d624a82f3a"></script>
+<script src="perso.js?h=f9081c3ee5"></script>
+<script src="leger.js?h=9331913e82"></script>
+<script src="jeu.js?h=1be5156423"></script>
+<script src="acteurs.js?h=8df31f6fdf"></script>
+<script src="cine.js?h=531ca0ad17"></script>
+<script src="histoire.js?h=11ac02e814"></script>
+<script src="scenario.js?h=2470539491"></script>
+<script src="hud.js?h=4fe45b5b15"></script>
+<script src="app.js?h=4d53c4ff32"></script>
+<script src="appli.js?h=0596e4a9e3"></script>
+</body></html>
