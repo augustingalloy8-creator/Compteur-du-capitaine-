@@ -10,7 +10,7 @@
   try { navigator.storage?.persist?.(); } catch {}
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(async reg => {
     while (!window.Decor?.ready) await new Promise(r => setTimeout(r,500));
-    const t = await page(); if (version(t) === V) reg.active.postMessage({ t:'pret', page:t, f:[...document.querySelectorAll('script[src*="?h="]')].map(s => s.src) });
+    const t = await page(); if (version(t) === V) reg.active.postMessage({ t:'pret', page:t, f:[...new Set(t.match(/[\w.-]+\?h=\w+/g))] });
   }).catch(() => {});
   /* ouvert dans Safari : dire comment l'installer */
   if (!seul && /iPhone|iPad|Android/.test(navigator.userAgent)) { let vu = 0; try { vu = sessionStorage.getItem('aide-appli'); } catch {} if (vu) return;

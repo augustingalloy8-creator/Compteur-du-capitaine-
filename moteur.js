@@ -224,6 +224,8 @@ vec2 q=v-.5;c*=1.-dot(q,q)*.34;c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec
 function size(w,h){ M.vw = w; M.vh = h; const pr = QM.vu = Math.min(QM.pr,Math.max(1,Math.sqrt(QM.max/(w*h)))); R.setPixelRatio(pr); R.setSize(w,h); cam.aspect = w/h; cam.updateProjectionMatrix(); const W = Math.max(2,Math.floor(w*pr)), H = Math.max(2,Math.floor(h*pr)); HP.value = H;
   for (const q of [rt,aoT,bl1,bl2,bl3,bl4]) { q?.depthTexture?.dispose(); q?.dispose(); } rt = null; if (!post) return; rt = new T.WebGLRenderTarget(W,H,{ type:T.HalfFloatType, minFilter:T.LinearFilter, magFilter:T.LinearFilter, samples:QM.msaa }); rt.depthTexture = new T.DepthTexture(W,H,T.UnsignedIntType); rt.depthTexture.minFilter = rt.depthTexture.magFilter = T.NearestFilter;
   const q = (k,type=T.HalfFloatType) => new T.WebGLRenderTarget(Math.max(2,W>>k),Math.max(2,H>>k),{ type, depthBuffer:false }); aoT = q(1,T.UnsignedByteType); aoT.texture.minFilter = aoT.texture.magFilter = T.LinearFilter; bl1 = q(2); bl2 = q(2); bl3 = q(4); bl4 = q(4); }
+/* prépare la carte graphique : dessine c en quelques points seulement, dans la vraie cible, pour que programmes, sommets et textures soient déjà en place */
+function amorce(c){ const z = rt, tm = R.toneMapping; if (z) { z.viewport.set(0,0,4,4); R.setRenderTarget(z); } else { R.toneMapping = T.ACESFilmicToneMapping; R.setRenderTarget(null); } R.render(scene,c); if (z) z.viewport.set(0,0,z.width,z.height); R.toneMapping = tm; R.setRenderTarget(null); }
 const pass = (m,to) => { fsq.material = m; R.setRenderTarget(to); R.render(fsc,fcam); };
 function render(){ R.info.reset(); M.leger?.place();
   if (!rt) { R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05*GRADE.exp.value; R.setRenderTarget(null); R.clear(); R.render(scene,cam); R.toneMapping = T.NoToneMapping; return; }
@@ -258,6 +260,6 @@ class Space { constructor(ground,cell=6){ this.g = ground; this.cell = cell; thi
   clear(x,y,z,dx,dy,dz,max,r=.18){ const st = .22; for (let d = .5; d < max; d += st) { const X = x+dx*d, Y = y+dy*d, Z = z+dz*d; if (this.g && Y < this.g(X,Z)+r) return Math.max(.45,d-st); for (const o of this.near(X,Z)) { if (o.off || o.thin || Y < o.y0-r || Y > (o.slope ? o.y1+Math.abs(o.slope)*.5 : o.y1)+r) continue; const t = this.top(o,X,Z,r); if (t !== null && Y < t+r) return Math.max(.45,d-st); } } return max; } }
 const none = [];
 
-Object.assign(M,{ allege, ok:true, T, R, scene, cam, stage, calm, touch, mix, clamp, smooth, rng, rnd, hash, noise, fbm, C, Build, G, sm, barrel, crate, U, MAT, SOLID, LEAF, CLOTH, FLAME, LAMP, PANE, swayDepth, patch, sun, hemi, POOL, lamps, lamp, lampPos, lights, halos, setHour, get hour(){ return hour; }, sunDir, moonDir, sea, swell, ripple, splash, puff, motes, QM, GRADE, size, render, shadow, Space, isPost:() => !!rt, setPost(v){ post = v && post; } });
+Object.assign(M,{ allege, ok:true, T, R, scene, cam, stage, calm, touch, mix, clamp, smooth, rng, rnd, hash, noise, fbm, C, Build, G, sm, barrel, crate, U, MAT, SOLID, LEAF, CLOTH, FLAME, LAMP, PANE, swayDepth, patch, sun, hemi, POOL, lamps, lamp, lampPos, lights, halos, setHour, get hour(){ return hour; }, sunDir, moonDir, sea, swell, ripple, splash, puff, motes, QM, GRADE, size, render, amorce, shadow, Space, isPost:() => !!rt, setPost(v){ post = v && post; } });
 setHour(9);
 })();

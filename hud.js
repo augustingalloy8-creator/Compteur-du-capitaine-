@@ -139,6 +139,8 @@ function board({ rows, title, n }){   /* rows : [{ p, name, color, score, gain }
   wood(g,0,hh+n*rh,cw,30,'deep',9,2.4); g.fillStyle = '#2a2a2c'; for (const x of [22,cw-22]) for (let i = 0; i <= n; i++) { const y = i ? hh+(i-.5)*rh : hh/2; g.beginPath(); g.arc(x,y,8,0,7); g.fill(); } bd.tex.needsUpdate = true;
 }
 D.boardRow = v => { if (!bd) return -1; const ch = bd.c.height, rh = bd.n > 6 ? 112 : 128, i = Math.floor((v*ch-170)/rh); return i >= 0 && i < bd.n ? i : -1; };
+/* les panneaux refont leur entrée quand l'écran de chargement s'en va */
+D.renait = () => { let i = 0; for (const e of live.values()) e.born = -.25-(i++)*.05; };
 D.boardShow = on => { if (bd) bd.g.visible = on; D.boardMesh = on && bd ? bd.m : null; };
 window.Hud = { ok:true, set, board, press(id){ const e = live.get(id); if (e) e.kick = 1; } };
 D.onSize = size; size(W,H);

@@ -109,6 +109,8 @@ HI.depart = () => { const st = E.st; if (!E.on || !st) return; if (E.duel) { con
 function prepare(){ if (pret) return; pret = true; const t0 = performance.now(); HI.gre = HI.ara(.98); HI.repere(); HI.acteurs?.({ acteur, reel }); HI.visage(D.hero); HI.corbeau(); HI.ms = performance.now()-t0; }
 /* tout remettre comme en jeu libre */
 function range(){ HI.coupe(); nettoie(); E.on = 0; if (pret) { for (const k in Q) { const q = Q[k]; if (!q.n) continue; if (q.reel) { q.n.off = 0; rentre(k); } else { q.n.off = 1; q.n.c.root.visible = false; } } HI.krakenCache(); HI.pluie(0); HI.CO.on = 0; HI.gre.root.visible = false; HI.gre.libre = 0; HI.gre.epaule = 0; HI.rangeScene?.(); } $('quete').hidden = true; $('vies').hidden = true; document.body.classList.remove('histoire'); }
+/* pendant le chargement : acteurs, perroquet, Corbeau et Kraken déjà prêts, mais cachés */
+HI.prepare = () => { prepare(); HI.kraken?.(); HI.krakenCache?.(); HI.pluie?.(1); HI.pluie?.(0); if (HI.gre) HI.gre.root.visible = false; HI.repere().g.visible = false; };
 HI.lance = (c,e,neuf) => { menuFerme(); prepare(); range(); if (neuf) Object.assign(sv,{ c:0, e:0, deb:1 }); else if (c !== undefined) Object.assign(sv,{ c, e:e||0, deb:1 }); sv.deb = 1; garde(); document.body.classList.add('histoire'); if (!D.sonOn) D.son(true); E.on = 1; const reprise = !neuf && (e||c === undefined && sv.e) ? 1 : 0; D.libere(); for (const v of D.VS) Object.assign(v,v.home,{ v:0, rv:0, thr:0, st:0, q:0, ech:0, pose:0, dock:0, heurt:0 }); D.ship.moored = 1; if (reprise || sv.c && sv.e) { HI.noir(1); chapitre(true); } else chapitre(sv.c > 0); };
 HI.libre = () => { menuFerme(); if (E.on) { range(); } HI.jeu = 'libre'; me.vuT = 0; };
 /* écran de choix */
